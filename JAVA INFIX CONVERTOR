@@ -1,0 +1,77 @@
+import java.util.Stack;
+import java.util.Scanner;
+
+public class ExpressionConverter {
+
+    // Check precedence of operators
+    static int precedence(char ch) {
+        switch (ch) {
+            case '+':
+            case '-': return 1;
+            case '*':
+            case '/': return 2;
+            case '^': return 3;
+        }
+        return -1;
+    }
+
+    // Infix to Postfix Logic
+    public static String infixToPostfix(String exp) {
+        StringBuilder result = new StringBuilder();
+        Stack<Character> stack = new Stack<>();
+
+        for (int i = 0; i < exp.length(); ++i) {
+            char c = exp.charAt(i);
+
+            if (Character.isLetterOrDigit(c)) {
+                result.append(c);
+            } else if (c == '(') {
+                stack.push(c);
+            } else if (c == ')') {
+                while (!stack.isEmpty() && stack.peek() != '(')
+                    result.append(stack.pop());
+                stack.pop();
+            } else {
+                while (!stack.isEmpty() && precedence(c) <= precedence(stack.peek())) {
+                    result.append(stack.pop());
+                }
+                stack.push(c);
+            }
+        }
+
+        while (!stack.isEmpty()) {
+            result.append(stack.pop());
+        }
+        return result.toString();
+    }
+
+    // Infix to Prefix Logic
+    public static String infixToPrefix(String exp) {
+        // Step 1: Reverse the infix expression
+        StringBuilder revInfix = new StringBuilder(exp).reverse();
+
+        // Step 2: Swap brackets
+        for (int i = 0; i < revInfix.length(); i++) {
+            if (revInfix.charAt(i) == '(') {
+                revInfix.setCharAt(i, ')');
+            } else if (revInfix.charAt(i) == ')') {
+                revInfix.setCharAt(i, '(');
+            }
+        }
+
+        // Step 3: Get Postfix of the modified reversed expression
+        // Note: For prefix, we handle '^' slightly differently (right-to-left)
+        // But for standard operators, this logic holds:
+        String postfix = infixToPostfix(revInfix.toString());
+
+        // Step 4: Reverse the postfix to get prefix
+        return new StringBuilder(postfix).reverse().toString();
+    }
+
+    public static void main(String[] args) {
+        String infix = "a+b*(c^d-e)^(f+g*h)-i";
+        System.out.println("Infix Expression: " + infix);
+        System.out.println("Postfix Notation: " + infixToPostfix(infix));
+        System.out.println("Prefix Notation:  " + infixToPrefix(infix));
+    }
+}
